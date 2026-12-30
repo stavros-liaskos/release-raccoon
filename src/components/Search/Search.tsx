@@ -14,20 +14,18 @@ import { ButtonAction } from '../ButtonFollowArtist/ButtonFollowArtist.types';
 import type { SearchProps } from './Search.types';
 
 const Search: React.FunctionComponent<SearchProps> = ({ i18n }) => {
-  const { results, setResults, loading, handleSearch } = useSearchContext();
-  const searchRef = useOnClickOutside(() => setResults(null)); // Close search results when clicking outside
-  useOnNavigation(() => {
-    setResults(null);
-  }); // Close menu when navigating to a different page
+  const { results, loading, closeSearchResults } = useSearchContext();
+  const searchRef = useOnClickOutside(closeSearchResults);
+  useOnNavigation(closeSearchResults);
 
   return (
     <div
       ref={searchRef}
       className="relative flex lg:justify-center items-center flex-none h-16 md:h-20 md:border-b-2 rr-border w-full"
     >
-      <SearchForm handleAction={handleSearch} i18n={i18n}>
+      <SearchForm i18n={i18n}>
         {results && (
-          <button onClick={() => setResults(null)}>
+          <button type="button" onClick={closeSearchResults} aria-label="Close search results">
             <Close />
           </button>
         )}
