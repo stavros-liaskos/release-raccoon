@@ -1,12 +1,12 @@
-import React, { createContext, Dispatch, SetStateAction, useContext } from 'react';
+import React, { createContext, useContext } from 'react';
 
 import { components } from '@/types/schema';
 
 interface SearchContextType {
   results: components['schemas']['SearchResultArtistDto'][] | null;
-  setResults: Dispatch<SetStateAction<components['schemas']['SearchResultArtistDto'][] | null>>;
+  inputValue: string;
   loading: boolean;
-  handleSearch: (input: string) => void;
+  handleSearch: (input: string, options?: { debounce: boolean }) => void;
   closeSearchResults: () => void;
 }
 

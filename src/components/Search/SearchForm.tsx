@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSearchContext } from '@/contexts/Search/SearchContext';
 
 type FormInputProps = {
-  handleAction: (input: string) => void;
   i18n: {
     label: string;
   };
@@ -21,21 +20,14 @@ function isMac() {
   );
 }
 
-const SearchForm = ({ handleAction, i18n, children }: FormInputProps) => {
-  const [inputValue, setInputValue] = useState<string>('');
-  const { results } = useSearchContext();
+const SearchForm = ({ i18n, children }: FormInputProps) => {
+  const { inputValue, handleSearch } = useSearchContext();
   const [controlKey, setControlKey] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setControlKey(isMac());
   }, []);
-
-  useEffect(() => {
-    if (results === null) {
-      setInputValue('');
-    }
-  }, [results, setInputValue]);
 
   // Add keyboard shortcut listener for CMD+K or CTRL+K
   useEffect(() => {
@@ -52,7 +44,7 @@ const SearchForm = ({ handleAction, i18n, children }: FormInputProps) => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  if (!i18n?.label || !handleAction || typeof handleAction !== 'function') {
+  if (!i18n?.label) {
     return null;
   }
 
@@ -62,7 +54,7 @@ const SearchForm = ({ handleAction, i18n, children }: FormInputProps) => {
       noValidate
       onSubmit={e => {
         e.preventDefault();
-        handleAction(inputValue);
+        handleSearch(inputValue);
       }}
     >
       <div className="relative flex-1 mr-4">
@@ -73,9 +65,7 @@ const SearchForm = ({ handleAction, i18n, children }: FormInputProps) => {
           name="search"
           value={inputValue}
           placeholder={i18n.label}
-          onChange={e => {
-            setInputValue(e.target.value);
-          }}
+          onChange={e => handleSearch(e.target.value, { debounce: true })}
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2  items-center pointer-events-none hidden md:flex">
           <div className="flex items-center gap-0.5">

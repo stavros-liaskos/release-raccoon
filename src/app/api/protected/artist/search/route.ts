@@ -13,10 +13,14 @@ export const GET = auth0.withApiAuthRequired(async (req: NextRequest) => {
         'content-type': 'application/json',
       },
       method: 'GET',
+      signal: req.signal,
     });
     const data = await response.json();
     return NextResponse.json(data);
   } catch (error) {
+    // The client closed the request, so there is no server error to report.
+    if (req.signal.aborted) return new NextResponse(null, { status: 499 });
+
     console.error(error);
     return NextResponse.json({ message: 'Internal Server Error', error }, { status: 500 });
   }
