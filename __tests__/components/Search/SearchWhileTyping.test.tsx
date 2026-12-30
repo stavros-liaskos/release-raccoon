@@ -87,12 +87,20 @@ describe('Artist search while typing', () => {
   });
 
   it('closes the list without submitting the form again', async () => {
-    const { input, fetch, getByRole } = await setup();
+    const { container, input, fetch, getByRole } = await setup();
+    const onSubmit = jest.fn();
+    input.closest('form')!.addEventListener('submit', onSubmit);
     fetch.mockResolvedValue(new Response(JSON.stringify(artistSearch)));
 
     fireEvent.change(input, { target: { value: 'Sam' } });
     await act(() => jest.advanceTimersByTimeAsync(300));
-    fireEvent.click(getByRole('button', { name: 'Close search results' }));
+    expect(container).toHaveTextContent('Sam Gendel');
+    const close = getByRole('button', { name: 'Close search results' });
+    expect(close).toHaveAttribute('type', 'button');
+    fireEvent.click(close);
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(container).not.toHaveTextContent('Sam Gendel');
     expect(input).toHaveValue('');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
